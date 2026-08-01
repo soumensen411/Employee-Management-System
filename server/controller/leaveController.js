@@ -63,15 +63,18 @@ export const getLeave = async (req, res) => {
             const status = req.query.status;
             const where = status ? { status } : {};
             const leaves = await LeaveApplication.find(where).populate("employeeId").sort({ createdAt: -1 });
-            const data = leaves.map((l) => {
-                const obj = l.toObject();
-                return {
-                    ...obj,
-                    id: obj._id.toString(),
-                    employee: obj.employeeId,
-                    employeeId: obj.employeeId?._id?.toString(),
-                };
-            })
+            const data = leaves
+                // Skip leave applications whose employee no longer exists (deleted employee)
+                .filter((l) => l.employeeId)
+                .map((l) => {
+                    const obj = l.toObject();
+                    return {
+                        ...obj,
+                        id: obj._id.toString(),
+                        employee: obj.employeeId,
+                        employeeId: obj.employeeId?._id?.toString(),
+                    };
+                })
             return res.json({ data })
         } else {
             const employee = await Employee.findOne({

@@ -1,17 +1,20 @@
 import User from "../models/User.js";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
-import { auth as firebaseAuth } from "../config/firebase.js";
 
 // Login for employee and admin
 // POST /api/auth/login
 
 export const login = async (req, res) => {
     try {
-        const { email, password, role_type, firebaseToken } = req.body;
+        const { email, password, role_type } = req.body;
 
         if (!email || !role_type) {
             return res.status(400).json({ error: "Please provide email and role" });
+        }
+
+        if (!password) {
+            return res.status(400).json({ error: "Please provide a password" });
         }
 
         let user = await User.findOne({ email });
@@ -27,26 +30,9 @@ export const login = async (req, res) => {
             return res.status(401).json({ error: "Access denied. Not an employee." });
         }
 
-        let verifiedEmail = email;
-
-        if (firebaseToken) {
-            if (!firebaseAuth) {
-                return res.status(500).json({ error: "Firebase Admin is not configured on the server" });
-            }
-
-            const decoded = await firebaseAuth.verifyIdToken(firebaseToken);
-            verifiedEmail = decoded.email || email;
-
-            if (verifiedEmail.toLowerCase() !== email.toLowerCase()) {
-                return res.status(401).json({ error: "Firebase email does not match the provided email" });
-            }
-        } else if (!password) {
-            return res.status(400).json({ error: "Please provide password or Firebase token" });
-        } else {
-            const isValid = await bcrypt.compare(password, user.password);
-            if (!isValid) {
-                return res.status(401).json({ error: "Invalid email or password" });
-            }
+        const isValid = await bcrypt.compare(password, user.password);
+        if (!isValid) {
+            return res.status(401).json({ error: "Invalid email or password" });
         }
 
         const payload = {

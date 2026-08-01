@@ -10,12 +10,6 @@ const userSchema = new mongoose.Schema({
         type: String,
         required: false
     },
-    firebaseUid: {
-        type: String,
-        required: false,
-        unique: true,
-        sparse: true
-    },
     role: {
         type: String,
         enum: ['ADMIN', 'EMPLOYEE'],

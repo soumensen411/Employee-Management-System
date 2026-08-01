@@ -38,19 +38,22 @@ export const createPayslip = async (req, res) => {
 
 export const getPayslips = async (req, res) => {
     try {
-        const session = req.session;
+        const session = req.user;
         const isAdmin = session.role == "ADMIN";
         if (isAdmin) {
             const payslips = await Payslip.find().populate("employeeId").sort({ createdAt: -1 });
-            const data = payslips.map((p) => {
-                const obj = p.toObject();
-                return {
-                    ...obj,
-                    id: obj._id.toString(),
-                    employee: obj.employeeId,
-                    employeeId: obj.employeeId?._id?.toString(),
-                };
-            });
+            const data = payslips
+                // Skip payslips whose employee no longer exists (deleted employee)
+                .filter((p) => p.employeeId)
+                .map((p) => {
+                    const obj = p.toObject();
+                    return {
+                        ...obj,
+                        id: obj._id.toString(),
+                        employee: obj.employeeId,
+                        employeeId: obj.employeeId?._id?.toString(),
+                    };
+                });
             return res.json({ data });
         } else {
             const employee = await Employee.findOne({ userId: session.userId });
