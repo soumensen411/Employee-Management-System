@@ -1,5 +1,5 @@
 import User from "../models/User.js";
-import bcrypt from "bcrypt";
+import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 
 // Login for employee and admin
@@ -28,6 +28,10 @@ export const login = async (req, res) => {
 
         if (role_type === "employee" && user.role !== "EMPLOYEE") {
             return res.status(401).json({ error: "Access denied. Not an employee." });
+        }
+
+        if (!user.password) {
+            return res.status(401).json({ error: "Invalid email or password" });
         }
 
         const isValid = await bcrypt.compare(password, user.password);

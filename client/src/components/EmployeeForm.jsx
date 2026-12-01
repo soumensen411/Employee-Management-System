@@ -53,7 +53,7 @@ const EmployeeForm = ({ initialData, onSuccess, onCancel }) => {
                     </div>
                     <div>
                         <label className="block mb-2"> Join Date </label>
-                        <input name="joinDate" required defaultValue={initialData?.joinDate ? new Date(initialData.joinDate).toISOString().split("T")[0] : ""} />
+                        <input type="date" name="joinDate" required defaultValue={initialData?.joinDate ? new Date(initialData.joinDate).toISOString().split("T")[0] : ""} />
                     </div>
 
                     <div className="sm:col-span-2">

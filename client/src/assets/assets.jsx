@@ -310,14 +310,17 @@ export function getWorkingHoursDisplay(record) {
 export function getDayTypeDisplay(record) {
     if (record.dayType) {
         const map = {
-            "Full Day": "badge-success",
-            "Three Quarter Day": "bg-blue-100 text-blue-700",
-            "Half Day": "badge-warning",
-            "Short Day": "badge-danger",
+            "FULL_DAY": { label: "Full Day", className: "badge-success" },
+            "Full Day": { label: "Full Day", className: "badge-success" },
+            "Three Quarter Day": { label: "Three Quarter Day", className: "bg-blue-100 text-blue-700" },
+            "HALF_DAY": { label: "Half Day", className: "badge-warning" },
+            "Half Day": { label: "Half Day", className: "badge-warning" },
+            "Short Day": { label: "Short Day", className: "badge-danger" },
         };
-        return {
+        const matched = map[record.dayType];
+        return matched || {
             label: record.dayType,
-            className: map[record.dayType] || "bg-slate-100 text-slate-600",
+            className: "bg-slate-100 text-slate-600",
         };
     }
     if (record.checkIn && !record.checkOut) {

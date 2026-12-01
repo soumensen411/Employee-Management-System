@@ -10,7 +10,7 @@ export const clockIn = async (req, res) => {
         const session = req.user;
         const employee = await Employee.findOne({ userId: session.userId });
         if (!employee) {
-            return res.status(404).json({ message: "Employee not found" });
+            return res.status(404).json({ error: "Employee not found" });
         }
         if (employee.isDeleted) {
             return res.status(403).json({ error: "Your account is deactivated. You cannot clock in/out" });
@@ -22,7 +22,7 @@ export const clockIn = async (req, res) => {
 
         const existing = await Attendance.findOne({ employeeId: employee._id, date: today });
         if (!existing) {
-            const isLate = now.getHours() >= 9 && now.getMinutes() > 0;
+            const isLate = now.getHours() > 9 || (now.getHours() === 9 && now.getMinutes() > 0);
             const attendance = await Attendance.create({
                 employeeId: employee._id,
                 date: today,
@@ -33,13 +33,17 @@ export const clockIn = async (req, res) => {
 
 
 
-            await inngest.send({
-                name:"employee/check-out",
-                data:{
-                    employeeId:employee._id,
-                    attendanceId:attendance._id,
-                }
-            })
+            try {
+                await inngest.send({
+                    name: "employee/check-out",
+                    data: {
+                        employeeId: employee._id,
+                        attendanceId: attendance._id,
+                    }
+                });
+            } catch (inngestError) {
+                console.error("Failed to enqueue auto-checkout reminder:", inngestError);
+            }
             
             return res.json({success: true, type:  "CHECK_IN", data : attendance});
 
@@ -53,10 +57,10 @@ export const clockIn = async (req, res) => {
 
             // Compute working hours and day type
             const workingHours = parseFloat(diffHours.toFixed(2));
-            let dayType = "HALF_DAY";
-            if(workingHours >= 8) dayType = "FULL_DAY";
-            else if(workingHours >= 6) dayType = "Three Quarter Day";
-            else dayType = "Short Day";
+            let dayType = "Short Day";
+            if (workingHours >= 8) dayType = "FULL_DAY";
+            else if (workingHours >= 6) dayType = "Three Quarter Day";
+            else if (workingHours >= 4) dayType = "HALF_DAY";
 
             existing.workingHours = workingHours;
             existing.dayType = dayType;
@@ -84,10 +88,10 @@ export const getAttendance = async (req, res) => {
         const session = req.user;
         const employee = await Employee.findOne({ userId: session.userId });
         if (!employee) {
-            return res.status(404).json({ message: "Employee not found" });
+            return res.status(404).json({ error: "Employee not found" });
         }
 
-        const limit = parseInt(req.query.limit || 30);
+        const limit = Math.max(1, parseInt(req.query.limit, 10) || 30);
         const history = await Attendance.find({employeeId: employee._id}).sort({date : -1}).limit(limit)
 
         return res.json({

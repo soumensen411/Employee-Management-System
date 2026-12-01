@@ -6,10 +6,15 @@ const AttendanceStats = ({history}) => {
 
   const totalLate = history.filter((h)=>h.status === "LATE").length;
 
+  const completed = history.filter((h) => h.checkOut && h.workingHours != null);
+  const avgHours = completed.length > 0
+    ? (completed.reduce((sum, h) => sum + Number(h.workingHours), 0) / completed.length).toFixed(1)
+    : "0";
+
   const stats = [
     { label: "Days Present", value: totalPresent, icon: CalendarIcon },
     { label: "Late Arrivals", value: totalLate, icon: AlertCircleIcon },
-    { label: "Avg. Work Hrs", value: "8.5 Hrs", icon: ClockIcon },
+    { label: "Avg. Work Hrs", value: `${avgHours} Hrs`, icon: ClockIcon },
   ]
 
   return (

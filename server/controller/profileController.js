@@ -12,7 +12,8 @@ export const getProfile = async (req, res) => {
                 firstName: "Admin",
                 lastName: "",
                 email: session.email,
-
+                position: "Administrator",
+                isAdmin: true,
             });
         }
         return res.json(employe);

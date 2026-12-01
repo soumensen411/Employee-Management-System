@@ -9,16 +9,27 @@ export const createPayslip = async (req, res) => {
     try {
         const { employeeId, month, year, basicSalary, allowances, deductions } = req.body;
 
-        if (!employeeId || !month || !year || !basicSalary) {
+        if (!employeeId || !month || !year || basicSalary === undefined || basicSalary === null || basicSalary === "") {
             return res.status(400).json({ error: "Missing fields" });
+        }
+
+        const monthNum = Number(month);
+        const yearNum = Number(year);
+        if (monthNum < 1 || monthNum > 12 || Number.isNaN(yearNum)) {
+            return res.status(400).json({ error: "Invalid month or year" });
+        }
+
+        const employee = await Employee.findById(employeeId);
+        if (!employee || employee.isDeleted) {
+            return res.status(404).json({ error: "Employee not found" });
         }
 
         const netSalary = Number(basicSalary) + Number(allowances || 0) - Number(deductions || 0);
 
         const payslip = await Payslip.create({
             employeeId,
-            month: Number(month),
-            year: Number(year),
+            month: monthNum,
+            year: yearNum,
             basicSalary: Number(basicSalary),
             allowances: Number(allowances || 0),
             deductions: Number(deductions || 0),
@@ -75,6 +86,10 @@ export const getPayslipById = async (req, res) => {
         const payslip = await Payslip.findById(req.params.id).populate("employeeId").lean();
 
         if (!payslip) return res.status(404).json({ error: "Not found" });
+
+        if (req.user.role !== "ADMIN" && payslip.employeeId?.userId?.toString() !== req.user.userId) {
+            return res.status(403).json({ error: "Access denied" });
+        }
 
         const result = {
             ...payslip,
