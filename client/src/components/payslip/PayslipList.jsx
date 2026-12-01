@@ -23,7 +23,7 @@ const PayslipList = ({payslips, isAdmin}) => {
                   colSpan={isAdmin ? 5 : 4}
                   className="text-center py-12 text-slate-400"
                 >
-                  No leave payslips found.
+                  No payslips found.
                 </td>
               </tr>
             ) : (

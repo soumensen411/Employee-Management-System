@@ -10,7 +10,7 @@ const ApplyLeaveModal = ({open, onClose, onSuccess}) => {
     const today = new Date();
     const tomorrow = new Date(today)
     tomorrow.setDate(today.getDate() + 1);
-    const minDate = tomorrow.toISOString().split('T')[0];
+    const minDate = `${tomorrow.getFullYear()}-${String(tomorrow.getMonth() + 1).padStart(2, '0')}-${String(tomorrow.getDate()).padStart(2, '0')}`;
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -24,6 +24,8 @@ const ApplyLeaveModal = ({open, onClose, onSuccess}) => {
             onClose();
         } catch (error) {
             toast.error(error.response?.data?.error || error?.message)
+        } finally {
+            setLoading(false)
         }
     }
 

@@ -107,7 +107,7 @@ const LeaveHistory = ({ leaves, isAdmin, onUpdate }) => {
                                 )
                               }
                               disabled={!!processing}
-                              className="p-1.5 rounded-md bg-rose-50 ztext-rose-600 hover:bg-rose-100 transition-colors"
+                              className="p-1.5 rounded-md bg-rose-50 text-rose-600 hover:bg-rose-100 transition-colors"
                             >
                               {processing === (leave._id || leave.id) ? (
                                 <Loader2 className="w-4 h-4 animate-spin" />

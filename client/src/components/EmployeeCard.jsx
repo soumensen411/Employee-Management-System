@@ -24,7 +24,7 @@ const EmployeeCard = ({ employee, onDelete, onEdit }) => {
                     {/* circle icons */}
                     <div className="w-20 h-20 rounded-full bg-linear-to-br from-indigo-100 to-slate-100 flex items-center justify-center">
                         <span className="text-2xl font-medium text-indigo-400">
-                            {employee.firstName[0]}{employee.lastName[0]}
+                            {employee.firstName?.[0]}{employee.lastName?.[0]}
                         </span>
                     </div>
                 </div>

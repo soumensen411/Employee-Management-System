@@ -21,31 +21,42 @@ export const createLeave = async (req, res) => {
             return res.status(400).json({ error: "Missing fields" });
         }
 
-        const today = new Date();
-        today.setHours(0, 0, 0, 0);
-        if (new Date(startDate) <= today || new Date(endDate) <= today) {
+        const start = new Date(startDate);
+        const end = new Date(endDate);
+        if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) {
+            return res.status(400).json({ error: "Invalid leave dates" });
+        }
+
+        const now = new Date();
+        const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+        const todayUTC = new Date(`${todayStr}T00:00:00.000Z`);
+        if (start <= todayUTC || end <= todayUTC) {
             return res.status(400).json({ error: "Leave dates must be in the future" });
         }
 
-        if (new Date(endDate) < new Date(startDate)) {
+        if (end < start) {
             return res.status(400).json({ error: "End date cannot be before start date" });
         }
 
         const leave = await LeaveApplication.create({
             employeeId: employee._id,
             type,
-            startDate: new Date(startDate),
-            endDate: new Date(endDate),
+            startDate: start,
+            endDate: end,
             reason,
             status: "PENDING",
         })
 
-        await inngest.send({
-            name:"leave/pending",
-            data:{
-                leaveApplicationId:leave._id,
-            }
-        })
+        try {
+            await inngest.send({
+                name: "leave/pending",
+                data: {
+                    leaveApplicationId: leave._id,
+                }
+            });
+        } catch (inngestError) {
+            console.error("Failed to enqueue leave reminder:", inngestError);
+        }
         return res.json({ success: true, data: leave })
 
     } catch (error) {
@@ -107,6 +118,9 @@ export const updateLeaveStatus = async (req, res) => {
         }
 
         const leave = await LeaveApplication.findByIdAndUpdate(req.params.id, {status}, {returnDocument: "after"});
+        if (!leave) {
+            return res.status(404).json({ error: "Leave application not found" });
+        }
         return res.json({success: true, data: leave})
 
     } catch (error) {

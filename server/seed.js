@@ -1,6 +1,7 @@
 import "dotenv/config";
 import connectDB from "./config/db.js";
-import bcrypt from "bcrypt";
+import bcrypt from "bcryptjs";
+import User from "./models/User.js";
 const TemporaryPassword = "admin123";
 
 async function registerAdmin() {

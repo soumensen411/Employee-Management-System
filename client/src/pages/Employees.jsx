@@ -4,6 +4,7 @@ import { Plus, Search, XIcon } from "lucide-react"
 import EmployeeCard from "../components/EmployeeCard"
 import EmployeeForm from "../components/EmployeeForm"
 import api from "../api/axios"
+import toast from "react-hot-toast"
 
 const Employees = () => {
     const [employees, setEmployees] = useState([])
@@ -15,11 +16,11 @@ const Employees = () => {
 
     const fetchEmployees = useCallback(async () => {
         try {
-            const url = selectedDept ? `/employees?department=${selectedDept}` : "/employees";
+            const url = selectedDept ? `/employees?department=${encodeURIComponent(selectedDept)}` : "/employees";
             const res = await api.get(url)
             setEmployees(res.data)
         } catch (error) {
-            console.error("Failed to fetch employees");
+            toast.error(error.response?.data?.error || "Failed to fetch employees");
         } finally {
             setLoading(false)
         }

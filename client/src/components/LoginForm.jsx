@@ -23,7 +23,9 @@ const LoginForm = ({ role, title, subtitle }) => {
             await login(email, password, role)
             navigate("/dashboard")
         } catch (error) {
-            toast.error(error.response?.data?.error || error.message || "Login failed")
+            const msg = error.response?.data?.error || error.message || "Login failed"
+            setError(msg)
+            toast.error(msg)
         } finally {
             setLoading(false)
         }

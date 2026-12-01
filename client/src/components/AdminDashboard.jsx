@@ -17,7 +17,7 @@ const AdminDashboard = ({data}) => {
         },
          {
             icon: CalendarIcon,
-            value: data.totalAttendance,
+            value: data.todayAttendance ?? 0,
             label: "Total Attendance",
             description: "Checked in today",
         },

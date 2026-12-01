@@ -10,7 +10,15 @@ import Payslips from "./pages/Payslips"
 import Settings from "./pages/Settings"
 import PrintPayslips from "./pages/PrintPayslips"
 import LoginForm from "./components/LoginForm"
+import { useAuth } from "./context/AuthContext"
 
+const RoleRoute = ({ allowedRoles, children }) => {
+  const { user } = useAuth();
+  if (!user || !allowedRoles.includes(user.role)) {
+    return <Navigate to="/dashboard" replace />;
+  }
+  return children;
+};
 
 const App = () => {
   return (
@@ -25,8 +33,8 @@ const App = () => {
 
         <Route element={<Layout />}>
           <Route path="/dashboard" element={<Dashboard />} />
-          <Route path="/employees" element={<Employess />} />
-          <Route path="/attendance" element={<Attendance />} />
+          <Route path="/employees" element={<RoleRoute allowedRoles={["ADMIN"]}><Employess /></RoleRoute>} />
+          <Route path="/attendance" element={<RoleRoute allowedRoles={["EMPLOYEE"]}><Attendance /></RoleRoute>} />
           <Route path="/leave" element={<Leave />} />
           <Route path="/payslips" element={<Payslips />} />
           <Route path="/settings" element={<Settings />} />
